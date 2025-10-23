@@ -97,14 +97,20 @@ impl ChatStorage {
         
         Ok(())
     }
-    
-    // For backward compatibility
-    pub fn stor_chat_history(&self, _id: &str, chat_text: &str) -> Result<()> {
-        // This is kept for backward compatibility
-        // In the new version, we should use store_chat_history instead
-        let chat_file_path = self.base_path.join("chats.txt");
-        fs::write(&chat_file_path, chat_text)
-            .with_context(|| format!("Failed to write to {}", chat_file_path.display()))?;
-        Ok(())
+    pub fn load_chat_history(&self, chat_name: &str) -> Result<String> {
+        // Check if the chat exists
+        if !self.chats.contains_key(chat_name) {
+            return Err(anyhow::anyhow!("No chat found with name '{}'", chat_name));
+        }
+
+        let chat_file_path = self.base_path.join(format!("{}.txt", chat_name));
+
+        // If the file doesn't exist, it means there's no history yet.
+        if !chat_file_path.exists() {
+            return Ok(String::new());
+        }
+
+        fs::read_to_string(&chat_file_path)
+            .with_context(|| format!("Failed to read chat file: {}", chat_file_path.display()))
     }
 }

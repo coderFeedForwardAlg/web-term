@@ -173,6 +173,12 @@ async fn main() -> Result<()> {
         }
         Commands::Chat { name } => {
             println!("Continuing chat '{}'...", name);
+            let history = storage.load_chat_history(&name)?;
+            if !history.is_empty() {
+                println!("--- Chat History ---");
+                println!("{}", history);
+                println!("--- End History ---");
+            }
             let run_id = storage.get_run_id(&name)?;
             chat_loop(&mut storage, &name, &run_id).await?;
         }
